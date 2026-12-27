@@ -80,9 +80,13 @@ public final class DevClientHooks {
     /**
      * Station screen tests: -Dworldradio.dev.click=N clicks list row N at tick 80 and logs the marked rows at 100 and
      * 120; -Dworldradio.dev.rename=N opens the rename box of favorite N at tick 75 (TYPE then types into it at 80 and
-     * -Dworldradio.dev.enter presses Enter at 85).
+     * -Dworldradio.dev.enter presses Enter at 85); -Dworldradio.dev.listen presses the listen key at tick 80.
      */
     private static void radioScreenTests(RadioScreen radio) {
+        if (System.getProperty("worldradio.dev.listen") != null && ticks == 80) {
+            radio.devPressListen();
+            WorldRadio.LOGGER.info("Dev: pressed the listen key");
+        }
         String click = System.getProperty("worldradio.dev.click");
         if (click != null && ticks == 70) WorldRadio.LOGGER.info("Dev: marked rows before the click: {}", radio.devMarkedRows());
         if (click != null && ticks == 80) radio.devClickRow(Integer.parseInt(click));

@@ -37,8 +37,10 @@
   "worldradio.status.playing": "Playing",
   "worldradio.status.retrying": "No connection (%s), retrying…",
   "worldradio.status.unsupported": "Cannot play this stream: %s",
-  "worldradio.transmitter.hint": "Sends a signal only. Listen with a Radio or a Portable Radio in range.",
+  "worldradio.transmitter.hint": "Sends a signal only. Listen with a Radio in range, or here with ♪.",
 
+  "worldradio.listen.start": "Listen here while this screen is open (only you hear it)",
+  "worldradio.listen.stop": "Stop listening",
   "worldradio.favorite.add": "Add to your favorites",
   "worldradio.favorite.remove": "Remove from your favorites",
   "worldradio.favorite.rename": "Rename (Enter keeps the new name, Esc drops it)",
@@ -91,7 +93,7 @@
 
   "worldradio.book.transmitter.text": "Sends its station as a signal to every radio in range. It makes no sound itself.",
   "worldradio.book.transmitter.motto": "\"We are on the air.\"",
-  "worldradio.book.transmitter.use": "Right-click: pick a station. Sneak + right-click with an empty hand: on or off. A transmitter that is switched off sends nothing, its channels included.",
+  "worldradio.book.transmitter.use": "Right-click: pick a station. Sneak + right-click with an empty hand: on or off. A transmitter that is switched off sends nothing, its channels included. The ♪ key on its screen lets you listen in while the screen is open.",
   "worldradio.book.transmitter.more": "It keeps sending while nobody is near. A signal stays in its dimension.",
 
   "worldradio.book.channel.text": "One more station for a transmitter. Tune it like a transmitter and put it against one, or against a channel that is already connected: beside it, below it or stacked, in any shape. Only the top of the transmitter stays free for the mast.",

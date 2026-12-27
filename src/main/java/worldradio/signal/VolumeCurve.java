@@ -21,7 +21,7 @@ public final class VolumeCurve {
 
     /**
      * Loudness around a radio with hearing range R: the same curve, but the fade past R is only a quarter of R or
-     * {@link #HEARING_TAIL} blocks, so a radio without speakers (R = 4) is a room's worth of sound and not 14 blocks.
+     * {@link #HEARING_TAIL} blocks, so a radio without speakers (R = 10) ends at 12.5 blocks and not at 20.
      */
     public static double hearing(double distance, double range) {
         return volume(distance, range, Math.max(HEARING_TAIL, range / 4.0));

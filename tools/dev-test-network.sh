@@ -2,7 +2,7 @@
 # Server-only RCON test of the signal network: places transmitters (block id radio), channels, amplifiers, radios
 # (block id receiver), speakers and antenna columns, tunes them, switches
 # them on and off and checks `/worldradio status` after each change. Starts from an old config (a 0.2 `ranges` list and
-# the 0.3 step of 8, no version) to check that it still loads and is migrated. Prints PASS/FAIL per check and a total.
+# the 0.3 step of 8, the old hearing range 4, no version) to check that it still loads and is migrated. Prints PASS/FAIL per check and a total.
 set -u
 cd "$(dirname "$0")/.."
 export MSYS_NO_PATHCONV=1
@@ -24,7 +24,7 @@ CLEAR="fill -10 -60 -4 130 -55 8 air"
 mkdir -p run/config
 # an empty server stops ticking after a minute by default, and with it the network: the test has no players
 if [ -f run/server.properties ]; then sed -i 's/^pause-when-empty-seconds=.*/pause-when-empty-seconds=0/' run/server.properties; fi
-printf '{\n  "ranges": [\n    32,\n    64\n  ],\n  "antennaStep": 8,\n  "maxStations": 6,\n  "directionalShare": 0.3\n}' > run/config/worldradio.json
+printf '{\n  "ranges": [\n    32,\n    64\n  ],\n  "antennaStep": 8,\n  "hearingBase": 4,\n  "maxStations": 6,\n  "directionalShare": 0.3\n}' > run/config/worldradio.json
 
 start() {
   ( ./gradlew runServer --no-daemon -q > run/runServer.out 2>&1; echo "EXIT=$?" >> run/runServer.out ) &
@@ -43,7 +43,7 @@ stop() {
 start
 
 check "old config loads, step 8 migrated to 32" "$(grep 'World Radio ready' run/runServer.out)" "range 32 \+ 32 per antenna block, up to 32 blocks"
-check "config written back with version, without ranges" "$(tr -d '\n ' < run/config/worldradio.json)" '^\{"configVersion":5,"baseRange":32,"antennaStep":32,"maxAntenna":32,"hearingBase":4,"speakerStep":4,"hearingMax":64,"speakerVolume":5,"maxStations":6\}$'
+check "config written back with version, without ranges" "$(tr -d '\n ' < run/config/worldradio.json)" '^\{"configVersion":6,"baseRange":32,"antennaStep":32,"maxAntenna":32,"hearingBase":10,"speakerStep":4,"hearingMax":64,"speakerVolume":5,"maxStations":6\}$'
 check "recipes and advancements parse" "$(grep -iE "couldn't parse|failed to parse|couldn't load|error.*worldradio" run/runServer.out | head -3)" '^$'
 
 # whatever the last run left (an older world still has power=... blocks there): information only
@@ -80,19 +80,19 @@ check "transmitter and amplifier alone: nothing plays" "$(status '0 -60 0')" "ne
 check "transmitter has no volume" "$(rcon 'worldradio volume 0 -60 0 40')" "No receiving radio"
 rcon "setblock 10 -60 2 worldradio:receiver" > /dev/null
 sleep 3
-check "new radio: hearing 4, silent, the station on offer" "$(status '10 -60 2')" "receiver hearing=4 speakers=0 level=0 enabled=true volume=100 loudness=100 plays=false url= name= signals=1 \| $KISS from 0,-60,0 hops=1 dist=10.2 \(network: 1 radios, 0 channels, 1 amplifiers, 1 receivers, 0 playing"
+check "new radio: hearing 10 (old default 4 migrated), silent, the station on offer" "$(status '10 -60 2')" "receiver hearing=10 speakers=0 level=0 enabled=true volume=100 loudness=100 plays=false url= name= signals=1 \| $KISS from 0,-60,0 hops=1 dist=10.2 \(network: 1 radios, 0 channels, 1 amplifiers, 1 receivers, 0 playing"
 rcon "worldradio tune 10 -60 2 \"$KISS\" Kiss FM" > /dev/null
 sleep 3
-check "tuned radio plays: level 3" "$(status '10 -60 2')" "receiver hearing=4 speakers=0 level=3 enabled=true volume=100 loudness=100 plays=true url=$KISS name=Kiss FM signals=1 .*1 receivers, 1 playing"
+check "tuned radio plays: level 3" "$(status '10 -60 2')" "receiver hearing=10 speakers=0 level=3 enabled=true volume=100 loudness=100 plays=true url=$KISS name=Kiss FM signals=1 .*1 receivers, 1 playing"
 rcon "worldradio volume 10 -60 2 40" > /dev/null
 sleep 2
-check "volume 40 %" "$(status '10 -60 2')" "receiver hearing=4 speakers=0 level=3 enabled=true volume=40 loudness=40 plays=true"
+check "volume 40 %" "$(status '10 -60 2')" "receiver hearing=10 speakers=0 level=3 enabled=true volume=40 loudness=40 plays=true"
 
 # --- speakers: +4 blocks of hearing range for each one connected to the radio, directly or through other speakers
 check "the hearing command is gone" "$(rcon 'worldradio hearing 10 -60 2 30')" "Incorrect argument|Unknown"
 rcon "setblock 11 -60 2 worldradio:speaker" > /dev/null
 sleep 2
-check "one speaker next to the radio: hearing 8" "$(status '10 -60 2')" "receiver hearing=8 speakers=1 .* volume=40 loudness=42 "
+check "one speaker next to the radio: hearing 14" "$(status '10 -60 2')" "receiver hearing=14 speakers=1 .* volume=40 loudness=42 "
 check "the speaker of a playing radio is lit" "$(rcon 'execute if block 11 -60 2 worldradio:speaker[lit=true]')" "Test passed"
 rcon "worldradio enable 10 -60 2 false" > /dev/null
 sleep 2
@@ -100,31 +100,31 @@ check "radio switched off: its speaker goes dark" "$(rcon 'execute if block 11 -
 rcon "worldradio enable 10 -60 2 true" > /dev/null
 rcon "setblock 12 -60 2 worldradio:speaker" "setblock 14 -60 2 worldradio:speaker" "setblock 10 -59 2 worldradio:speaker" > /dev/null
 sleep 2
-check "chained and on top count, one behind a gap does not: hearing 16" "$(status '10 -60 2')" "receiver hearing=16 speakers=3 "
+check "chained and on top count, one behind a gap does not: hearing 22" "$(status '10 -60 2')" "receiver hearing=22 speakers=3 "
 check "chained speaker lit, the one behind the gap dark" "$(rcon 'execute if block 12 -60 2 worldradio:speaker[lit=true]' 'execute if block 14 -60 2 worldradio:speaker[lit=false]' | grep -c 'Test passed')" "^2$"
 rcon "setblock 13 -60 2 worldradio:speaker" > /dev/null
 sleep 2
-check "gap closed: the far speaker joins, hearing 24" "$(status '10 -60 2')" "receiver hearing=24 speakers=5 "
+check "gap closed: the far speaker joins, hearing 30" "$(status '10 -60 2')" "receiver hearing=30 speakers=5 "
 rcon "setblock 11 -60 2 air" > /dev/null
 sleep 3
-check "chain cut at the radio: only the one on top is left, hearing 8" "$(status '10 -60 2')" "receiver hearing=8 speakers=1 "
+check "chain cut at the radio: only the one on top is left, hearing 14" "$(status '10 -60 2')" "receiver hearing=14 speakers=1 "
 check "cut-off speakers go dark, the one on top stays lit" "$(rcon 'execute if block 12 -60 2 worldradio:speaker[lit=false]' 'execute if block 13 -60 2 worldradio:speaker[lit=false]' 'execute if block 10 -59 2 worldradio:speaker[lit=true]' | grep -c 'Test passed')" "^3$"
 rcon "fill 11 -60 2 11 -40 2 worldradio:speaker" > /dev/null
 sleep 3
-check "a long chain stops at hearingMax 64 (15 speakers)" "$(status '10 -60 2')" "receiver hearing=64 speakers=15 .* volume=40 loudness=70 "
+check "a long chain stops at hearingMax 64 (14 speakers)" "$(status '10 -60 2')" "receiver hearing=64 speakers=14 .* volume=40 loudness=68 "
 rcon "fill 11 -60 2 14 -40 2 air" "setblock 10 -59 2 air" > /dev/null
 sleep 3
-check "speakers gone: back to 4" "$(status '10 -60 2')" "receiver hearing=4 speakers=0 "
+check "speakers gone: back to 10" "$(status '10 -60 2')" "receiver hearing=10 speakers=0 "
 # a portable radio that is put down: only the speaker it stands on connects, the chain goes on from that one
 rcon "setblock 10 -60 6 stone" "setblock 10 -59 6 worldradio:portable_radio" "setblock 11 -59 6 worldradio:speaker" "setblock 10 -58 6 worldradio:speaker" > /dev/null
 sleep 2
-check "portable radio: speakers beside and above do not count, hearing 4" "$(status '10 -59 6')" "receiver hearing=4 speakers=0 "
+check "portable radio: speakers beside and above do not count, hearing 10" "$(status '10 -59 6')" "receiver hearing=10 speakers=0 "
 rcon "setblock 10 -60 6 worldradio:speaker" > /dev/null
 sleep 2
-check "portable radio on a speaker: hearing 8" "$(status '10 -59 6')" "receiver hearing=8 speakers=1 "
+check "portable radio on a speaker: hearing 14" "$(status '10 -59 6')" "receiver hearing=14 speakers=1 "
 rcon "setblock 11 -60 6 worldradio:speaker" > /dev/null
 sleep 2
-check "chained to the speaker below (2 more, one of them beside the radio): hearing 16" "$(status '10 -59 6')" "receiver hearing=16 speakers=3 "
+check "chained to the speaker below (2 more, one of them beside the radio): hearing 22" "$(status '10 -59 6')" "receiver hearing=22 speakers=3 "
 rcon "fill 10 -60 6 11 -58 6 air" > /dev/null
 rcon "worldradio enable 10 -60 2 false" > /dev/null
 sleep 2
@@ -253,7 +253,7 @@ check "station cleared: radio level 0, amp level 0" "$(status '0 -60 0') $(statu
 rcon "forceload add 288 -16 431 16" "fill 290 -60 -4 420 -55 8 air" "setblock 300 -60 0 worldradio:radio" \
   "worldradio tune 300 -60 0 \"$KISS\" Kiss FM" "fill 300 -59 0 300 -57 0 iron_bars" "setblock 410 -60 0 worldradio:amplifier"   "setblock 405 -60 0 worldradio:receiver" "worldradio tune 405 -60 0 \"$KISS\" Kiss FM" "setblock 406 -60 0 worldradio:speaker" > /dev/null
 sleep 3
-check "far pair: the radio at 405 plays the transmitter at 300" "$(status '405 -60 0')" "receiver hearing=8 speakers=1 level=3 .*plays=true"
+check "far pair: the radio at 405 plays the transmitter at 300" "$(status '405 -60 0')" "receiver hearing=14 speakers=1 level=3 .*plays=true"
 check "far pair: amp at 410 receives the radio at 300" "$(status '410 -60 0')" "signals=1 \| $KISS from 300,-60,0 hops=1 dist=110.0"
 rcon "forceload remove 288 -16 431 16" "forceload add 400 -16 415 16" > /dev/null
 sleep 10
@@ -263,7 +263,7 @@ stop
 start
 sleep 3
 check "after a restart the unloaded radio is still known" "$(rcon 'worldradio status 300 -60 0') $(status '410 -60 0')" "not loaded.*signals=1 \| $KISS from 300,-60,0"
-check "after a restart the radio at 405 still plays, hearing kept" "$(status '405 -60 0')" "receiver hearing=8 speakers=1 level=3 .*plays=true url=$KISS .*1 playing"
+check "after a restart the radio at 405 still plays, hearing kept" "$(status '405 -60 0')" "receiver hearing=14 speakers=1 level=3 .*plays=true url=$KISS .*1 playing"
 rcon "forceload add 288 -16 303 16" "setblock 300 -60 0 air" "forceload remove 288 -16 303 16" > /dev/null
 sleep 3
 check "radio broken: the amp at 410 loses it" "$(status '410 -60 0')" "level=0 signals=0"

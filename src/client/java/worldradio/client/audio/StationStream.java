@@ -46,17 +46,26 @@ public final class StationStream {
         thread.start();
     }
 
+    /**
+     * Stops the stream. The socket is closed on a thread of its own: closing a chunked HTTP stream waits until the
+     * read the decoder thread is blocked in returns (ChunkedInputStream synchronises close with read), which is the
+     * next packet from the server or the read timeout. The caller is the client or the sound thread, and a stall
+     * there is a lag spike or a sound that runs dry.
+     */
     public void close() {
         closed = true;
         state = State.CLOSED;
+        thread.interrupt();
         InputStream in = current;
-        if (in != null) {
+        if (in == null) return;
+        Thread closer = new Thread(() -> {
             try {
                 in.close();
             } catch (IOException ignored) {
             }
-        }
-        thread.interrupt();
+        }, "WorldRadio close " + url);
+        closer.setDaemon(true);
+        closer.start();
     }
 
     public void addConsumer(PcmBuffer buffer) {

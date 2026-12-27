@@ -1,5 +1,5 @@
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.17.0-alpha.7'
+    id 'net.fabricmc.fabric-loom' version '1.17.21'
     id 'me.modmuss50.mod-publish-plugin' version '1.0.0'
 }
 
@@ -67,6 +67,7 @@ if (project.hasProperty('devScreenshot')) {
                 if (project.hasProperty('devWalk')) vmArg "-Dworldradio.dev.walk=${project.devWalk}"
                 if (project.hasProperty('devStar')) vmArg "-Dworldradio.dev.star=1"
                 if (project.hasProperty('devPower')) vmArg "-Dworldradio.dev.power=1"
+                if (project.hasProperty('devListen')) vmArg "-Dworldradio.dev.listen=1"
                 if (project.hasProperty('devClick')) vmArg "-Dworldradio.dev.click=${project.devClick}"
                 if (project.hasProperty('devRename')) vmArg "-Dworldradio.dev.rename=${project.devRename}"
                 if (project.hasProperty('devEnter')) vmArg "-Dworldradio.dev.enter=1"

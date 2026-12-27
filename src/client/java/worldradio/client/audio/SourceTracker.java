@@ -30,7 +30,8 @@ import java.util.Map;
  * the player's inventory when its station's signal arrives here; per station only the loudest place plays (with
  * hysteresis), and of the stations only the loudest few. A station that moves from one place to another keeps its
  * sound and stream. A radio a little out of earshot already plays at volume 0 when a place is free, so that its
- * stream runs before the player gets there.
+ * stream runs before the player gets there. While a transmitter screen has listening on, its station plays at the
+ * player like a carried portable radio.
  */
 public final class SourceTracker {
     /** The latest source list from the server. */
@@ -40,16 +41,27 @@ public final class SourceTracker {
     private static final SourcePicker PICKER = new SourcePicker();
     /** Ticks a new sound gets to show up in the sound engine before it counts as lost. */
     private static final int START_GRACE = 40;
-    /** Blocks before a radio's hearing range at which its stream is opened, about four seconds of sprinting. */
-    private static final double WARM_UP = 24.0;
+    /** A tick that spends longer than this on the radio is logged: it is a lag spike the player feels. */
+    private static final long STALL_NANOS = 50_000_000L;
+    /** Blocks before a radio's hearing range at which its stream is opened, about six seconds of sprinting. */
+    private static final double WARM_UP = 34.0;
     /** Source id of the portable radio the player carries. */
     private static final String PORTABLE = "portable";
+    /** Source id of the station a transmitter screen lets the player listen to. */
+    private static final String PREVIEW = "preview";
+    /** The station played to the player while a transmitter screen is open with listening on, or empty. */
+    private static String preview = "";
     private static long ticks;
 
     private record Playing(RadioSoundInstance sound, long started) {
     }
 
     private SourceTracker() {
+    }
+
+    /** Plays {@code url} to the player in both ears at full volume (empty: stops it), see {@link #tick}. */
+    public static void setPreview(String url) {
+        preview = url;
     }
 
     public static void setSources(Packets.Sources list) {
@@ -115,7 +127,9 @@ public final class SourceTracker {
 
     public static void tick(Minecraft minecraft) {
         ticks++;
+        long begin = System.nanoTime();
         StreamPool.tick();
+        long pooled = System.nanoTime() - begin;
         ClientLevel level = minecraft.level;
         if (level == null || minecraft.player == null) {
             stopAll();
@@ -155,6 +169,13 @@ public final class SourceTracker {
                 }
             }
         }
+        // the transmitter screen's listen key: this station plays at the player, whatever radio has it too
+        if (!preview.isEmpty()) {
+            String url = preview;
+            candidates.removeIf(c -> c.station().equals(url));
+            candidates.add(new Candidate(url, PREVIEW, 1.0));
+            places.put(PREVIEW, ear);
+        }
         Map<String, Candidate> chosen = PICKER.pick(candidates, Config.get().maxStations());
         // places the heard stations leave free go to the ones kept ready, at volume 0
         for (Map.Entry<String, Vec3> e : warm.entrySet()) {
@@ -179,21 +200,33 @@ public final class SourceTracker {
                 }
             }
         }
+        long started = 0;
         for (Candidate c : chosen.values()) {
             Vec3 place = places.get(c.sourceId());
             Playing p = PLAYING.get(c.station());
             if (p != null) {
-                p.sound().move(place, c.sourceId().equals(PORTABLE));
+                p.sound().move(place, atListener(c));
                 p.sound().setVolume((float) c.volume());
                 continue;
             }
             if (RETRY_AFTER.getOrDefault(c.station(), 0L) > ticks) continue;
             RadioSoundInstance sound = new RadioSoundInstance(c.station(), place, (float) c.volume(),
-                    c.sourceId().equals(PORTABLE));
-            minecraft.getSoundManager().play(sound);
+                    atListener(c));
+            long start = System.nanoTime();
+            minecraft.getSoundManager().play(sound); // waits for the sound thread to hand out a channel
+            started += System.nanoTime() - start;
             PLAYING.put(c.station(), new Playing(sound, ticks));
             WorldRadio.LOGGER.info("Radio: playing {} from {}", c.station(), c.sourceId());
         }
+        long total = System.nanoTime() - begin;
+        if (total > STALL_NANOS) {
+            WorldRadio.LOGGER.warn("Radio: the client tick spent {} ms on the radio (closing streams {} ms, starting sounds {} ms)",
+                    total / 1_000_000, pooled / 1_000_000, started / 1_000_000);
+        }
+    }
+
+    private static boolean atListener(Candidate c) {
+        return c.sourceId().equals(PORTABLE) || c.sourceId().equals(PREVIEW);
     }
 
     public static void stopAll() {
