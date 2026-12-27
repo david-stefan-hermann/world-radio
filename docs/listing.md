@@ -74,7 +74,8 @@ I I I
 
 **Use**
 
-- Right-click: pick a station on the station screen.
+- Right-click: pick a station on the station screen. The ♪ key next to the star plays the station
+  to you alone while the screen is open, so you hear what you send; it stays on for the next station screen.
 - Sneak + right-click with an empty hand: on or off, the station stays. A transmitter that is switched off sends
   nothing, its channels included.
 - Antenna blocks on top give it more range.
@@ -152,7 +153,7 @@ P P P
 - Right-click: the tuner. Click a station to play it; the key under the list switches the radio on or off, the slider
   is its volume.
 - Sneak + right-click with an empty hand: on or off.
-- It is heard for 4 blocks, and Speakers carry it further. The sound falls from 100 % at the block to
+- It is heard for 10 blocks, and Speakers carry it further. The sound falls from 100 % at the block to
   20 % at the hearing range and fades out over the next quarter of the range (at least 2 blocks).
 - Silent? It plays only while it is switched on, tuned, and the signal of its station reaches it. If the signal goes
   away, it falls silent and plays again when the signal is back.
@@ -216,7 +217,7 @@ pushed in. The item's tooltip shows its station.
   the range above 40).
 
 **Putting it down** – sneak + right-click on a block puts it down. There it is a small radio that plays to everyone
-within 4 blocks, with the tuner and the hearing range of the Radio block. Standing on top of a Speaker it is heard
+within 10 blocks, with the tuner and the hearing range of the Radio block. Standing on top of a Speaker it is heard
 further, and more speakers can be chained to that one; speakers beside or above it do not count. A bare hand breaks it
 at once to take it along again: station, volume and on/off travel with it both ways.
 
@@ -321,11 +322,11 @@ the loudest one plays, so nothing echoes. Up to six different stations play at o
 
 ```json
 {
-  "configVersion": 5,
+  "configVersion": 6,
   "baseRange": 32,
   "antennaStep": 32,
   "maxAntenna": 32,
-  "hearingBase": 4,
+  "hearingBase": 10,
   "speakerStep": 4,
   "hearingMax": 64,
   "speakerVolume": 5,
@@ -337,7 +338,8 @@ the loudest one plays, so nothing echoes. Up to six different stations play at o
 a Radio block is heard: without speakers, more per speaker, and at most) and `speakerVolume` (points of volume each
 speaker adds to the radio's 100) are read by the server. Older files are
 carried over: the new entries are added, a `ranges` list from 0.1/0.2 is dropped, and a 0.3 file (no `configVersion`)
-with the old default step of 8 is moved to 32. `maxStations` (at most 8, which is what the sound engine allows) is
+with the old default step of 8 is moved to 32, and a file up to version 5 with the old default `hearingBase` of 4 is
+moved to 10. `maxStations` (at most 8, which is what the sound engine allows) is
 read by each player's game. The numbers in the guide book and the "+32 blocks each" and "+4 blocks each" in the
 tooltips come from the player's own file.
 

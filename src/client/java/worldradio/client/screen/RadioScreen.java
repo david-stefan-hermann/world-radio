@@ -13,6 +13,7 @@ import worldradio.block.RadioBlockEntity;
 import worldradio.client.FavouritesCache;
 import worldradio.client.api.RadioBrowser;
 import worldradio.client.audio.PcmBuffer;
+import worldradio.client.audio.SourceTracker;
 import worldradio.client.audio.StationStream;
 import worldradio.client.audio.StreamPool;
 import worldradio.net.Packets;
@@ -25,8 +26,8 @@ import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * The station screen of a transmitter or a channel: the station it sends with its range (a channel: its transmitter's), a star to add it to the player's
- * favorites, Clear and a Turn off/Turn on key at the bottom, and four tabs to pick a station: Favorites (renamable), Browse (country → region → station from Radio-Browser, with a filter), URL (any
+ * The station screen of a transmitter or a channel: the station it sends with its range (a channel: its transmitter's), a
+ * listen key to hear it while the screen is open, a star to add it to the player's favorites, Clear and a Turn off/Turn on key at the bottom, and four tabs to pick a station: Favorites (renamable), Browse (country → region → station from Radio-Browser, with a filter), URL (any
  * http(s) MP3 stream or playlist) and Search (station name or genre).
  */
 public class RadioScreen extends net.minecraft.client.gui.screens.Screen {
@@ -43,6 +44,8 @@ public class RadioScreen extends net.minecraft.client.gui.screens.Screen {
     private enum Step { COUNTRIES, REGIONS, STATIONS }
 
     private static Tab lastTab = Tab.FAVOURITES;
+    /** The listen key: kept for the next station screen until the game closes. */
+    private static boolean listening;
     /** Dev screenshots only: open this country code (all regions) as soon as the countries are loaded. */
     public static String devCountry;
     /** Dev screenshots only: type this into the search box when the Search tab opens. */
@@ -76,6 +79,7 @@ public class RadioScreen extends net.minecraft.client.gui.screens.Screen {
     private EditBox filter;
     private EditBox urlBox;
     private KeyButton star;
+    private KeyButton listen;
     private KeyButton power;
     private KeyButton back;
     /** The station this screen checks without playing it, and the buffer its samples fall into unheard. */
@@ -108,6 +112,7 @@ public class RadioScreen extends net.minecraft.client.gui.screens.Screen {
         renameBox = null;
 
         star = addRenderableWidget(new KeyButton(left + WIDTH - 28, top + 7, 20, 20, Component.literal("☆"), b -> toggleFavourite()));
+        listen = addRenderableWidget(new KeyButton(left + WIDTH - 52, top + 7, 20, 20, Component.literal("♪"), b -> listening = !listening));
         Tab[] tabs = Tab.values();
         int tabWidth = (WIDTH - 16 - 4 * (tabs.length - 1)) / tabs.length;
         for (int i = 0; i < tabs.length; i++) {
@@ -186,16 +191,20 @@ public class RadioScreen extends net.minecraft.client.gui.screens.Screen {
         star.active = !radio.url().isEmpty();
         star.setTooltip(Tooltip.create(Component.translatable(favourite ? "worldradio.favorite.remove" : "worldradio.favorite.add")));
         power.setMessage(Component.translatable(radio.enabled() ? "worldradio.station.off" : "worldradio.station.on"));
+        listen.lit = listening;
+        listen.setTooltip(Tooltip.create(Component.translatable(listening ? "worldradio.listen.stop" : "worldradio.listen.start")));
         // a new station or a changed list: mark the right row
         if (FavouritesCache.version() != favouritesVersion || !radio.url().equals(listedUrl)) refreshList();
         if (searchBox != null && searchCountdown >= 0 && searchCountdown-- == 0) runSearch();
         probe(radio.sends() ? radio.url() : "");
+        SourceTracker.setPreview(listening ? probeUrl : "");
     }
 
     /**
      * The transmitter makes no sound, so while its screen is open this client fetches and decodes the station without
-     * playing it: the status line then says whether the stream works (and the song title) or why it does not. The
-     * stream closes a few seconds after the screen, unless a radio here plays the same station.
+     * playing it: the status line then says whether the stream works (and the song title) or why it does not. With the
+     * listen key on, the station is also played to this player alone. The stream closes a few seconds after the
+     * screen, unless a radio here plays the same station.
      */
     private void probe(String url) {
         if (url.equals(probeUrl)) return;
@@ -206,6 +215,7 @@ public class RadioScreen extends net.minecraft.client.gui.screens.Screen {
 
     @Override
     public void removed() {
+        SourceTracker.setPreview("");
         probe("");
         super.removed();
     }
@@ -257,6 +267,11 @@ public class RadioScreen extends net.minecraft.client.gui.screens.Screen {
     /** Dev screenshots only. */
     public void devPressPower() {
         togglePower();
+    }
+
+    /** Dev tests only. */
+    public void devPressListen() {
+        listening = !listening;
     }
 
     /** Dev screenshots only. */
@@ -491,10 +506,10 @@ public class RadioScreen extends net.minecraft.client.gui.screens.Screen {
         if (radio != null) {
             String name = radio.url().isEmpty() ? Component.translatable("worldradio.station.none").getString()
                     : radio.name().isEmpty() ? hostOf(radio.url()) : radio.name();
-            g.text(font, RadioUi.ellipsize(font, name, WIDTH - 50), left + 8, top + 8, RadioUi.TEXT, false);
+            g.text(font, RadioUi.ellipsize(font, name, WIDTH - 74), left + 8, top + 8, RadioUi.TEXT, false);
             // the transmitter makes no sound; the stream state comes from this screen's silent check, see probe()
             RadioUi.StatusLine status = RadioUi.status(radio.url(), radio.enabled(), "worldradio.status.sending");
-            g.text(font, RadioUi.ellipsize(font, status.text(), WIDTH - 50), left + 8, top + 20, status.colour(), false);
+            g.text(font, RadioUi.ellipsize(font, status.text(), WIDTH - 74), left + 8, top + 20, status.colour(), false);
             if (!(radio instanceof ChannelBlockEntity)) {
                 RadioUi.rangeLine(g, font, radio.range(), radio.antenna(), left + 8, top + 32, mouseX, mouseY);
             } else if (radio.range() > 0) {

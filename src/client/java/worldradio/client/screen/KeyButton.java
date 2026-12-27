@@ -7,8 +7,13 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 
-/** A button drawn as a white piano key with dark lettering; an inactive key (the open tab) stays pressed. */
+/**
+ * A button drawn as a white piano key with dark lettering; an inactive key (the open tab) stays pressed. A lit key
+ * (a switch that is on) has green lettering.
+ */
 public class KeyButton extends Button {
+    public boolean lit;
+
     public KeyButton(int x, int y, int width, int height, Component message, OnPress onPress) {
         super(x, y, width, height, message, onPress, DEFAULT_NARRATION);
     }
@@ -25,6 +30,6 @@ public class KeyButton extends Button {
         Component message = getMessage();
         int x = getX() + (width - font.width(message)) / 2;
         int y = getY() + (height - 7) / 2;
-        g.text(font, message, x, y, active ? RadioUi.KEY_TEXT : RadioUi.KEY_TEXT_OFF, false);
+        g.text(font, message, x, y, !active ? RadioUi.KEY_TEXT_OFF : lit ? RadioUi.KEY_TEXT_LIT : RadioUi.KEY_TEXT, false);
     }
 }

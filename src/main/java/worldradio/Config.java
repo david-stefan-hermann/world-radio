@@ -17,15 +17,18 @@ import java.nio.file.Path;
  * the clients), {@code maxStations} by the client. A file from 0.1/0.2 with a
  * {@code ranges} list (or the {@code portableHearing} of 2.1.0, or a {@code directionalShare}) still loads: Gson skips the unknown entry and the file
  * is written back without it. A file from
- * 0.3 (no {@code configVersion}) holds the old default {@code antennaStep} 8, which is raised to the new default.
+ * 0.3 (no {@code configVersion}) holds the old default {@code antennaStep} 8, which is raised to the new default; one up to
+ * version 5 the old default {@code hearingBase} 4, raised to 10 the same way.
  */
 public final class Config {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    /** Default hearing range of a radio without speakers; up to config version 5 it was 4. */
+    private static final int HEARING_BASE = 10;
     private static Values values = new Values();
 
     /** Gson fills the fields; missing ones keep these defaults. */
     public static final class Values {
-        static final int VERSION = 5;
+        static final int VERSION = 6;
         /** Format of this file; missing in files from 0.1 to 0.3. */
         int configVersion = VERSION;
         /** Range in blocks of a radio or amplifier without antenna blocks. */
@@ -35,7 +38,7 @@ public final class Config {
         /** Antenna blocks past this many add no range. */
         int maxAntenna = Antenna.MAX_ANTENNA;
         /** How far a radio without speakers can be heard, in blocks. */
-        int hearingBase = 4;
+        int hearingBase = HEARING_BASE;
         /** Blocks of hearing range each speaker connected to a radio adds. */
         int speakerStep = 4;
         /** The most speakers can raise a radio's hearing range to. */
@@ -115,6 +118,9 @@ public final class Config {
                 if (read != null) {
                     // 0.3 wrote its default step of 8 into every file; 0.4 raised the default to 32
                     if (!json.has("configVersion") && read.antennaStep == 8) read.antennaStep = Antenna.STEP;
+                    // up to version 5 the default hearing range was 4 blocks; 2.4 raised it to 10
+                    int version = json.has("configVersion") ? json.get("configVersion").getAsInt() : 0;
+                    if (version < 6 && read.hearingBase == 4) read.hearingBase = HEARING_BASE;
                     read.configVersion = Values.VERSION;
                     values = read;
                 }

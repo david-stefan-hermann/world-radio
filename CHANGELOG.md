@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.4.0
+- A **Radio is heard for 10 blocks** without speakers instead of 4 (config `hearingBase`; a config file still holding the old default 4 is moved to 10).
+- A radio's stream is opened 34 blocks before its hearing range instead of 24, so it has more time to connect before you hear it.
+- **Listen in on a transmitter**: the new ♪ key on the station screen of a transmitter or channel plays its station to you alone while the screen is open.
+- **No more lag spike when a stream closes**: closing a station's connection waited on the client thread for the next packet from the server (up to a few hundred milliseconds, and up to 15 s from a stalling server), which showed as a freeze some ten seconds after walking away from a radio or when walking from one radio to the next. The connection is now closed on a thread of its own. A tick that still spends more than 50 ms on the radio is logged as a warning.
+
 ## 2.3.0
 - **Speakers make a radio louder** as well as heard further: each connected speaker adds 5 points to the radio's volume of 100, so a radio with 3 speakers plays at up to 115 % and one with all 15 at up to 175 %. The tuner's volume slider shows the result. New config entry `speakerVolume` (points per speaker, 0 switches it off).
 - **The sound comes from the speakers too**: next to a connected speaker you hear the radio from there, between speakers from in between. How loud it is still goes by the distance to the radio.

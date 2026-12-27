@@ -37,8 +37,10 @@
   "worldradio.status.playing": "Läuft",
   "worldradio.status.retrying": "Keine Verbindung (%s), neuer Versuch…",
   "worldradio.status.unsupported": "Dieser Stream geht nicht: %s",
-  "worldradio.transmitter.hint": "Sendet nur ein Signal. Zu hören mit einem Radio oder Kofferradio in Reichweite.",
+  "worldradio.transmitter.hint": "Sendet nur ein Signal. Zu hören mit einem Radio in Reichweite oder hier mit ♪.",
 
+  "worldradio.listen.start": "Hier mithören, solange dieser Bildschirm offen ist (nur du hörst es)",
+  "worldradio.listen.stop": "Nicht mehr mithören",
   "worldradio.favorite.add": "Zu deinen Favoriten hinzufügen",
   "worldradio.favorite.remove": "Aus deinen Favoriten entfernen",
   "worldradio.favorite.rename": "Umbenennen (Enter übernimmt den Namen, Esc verwirft ihn)",
@@ -91,7 +93,7 @@
 
   "worldradio.book.transmitter.text": "Schickt seinen Sender als Signal an jedes Radio in Reichweite. Er selbst gibt keinen Ton von sich.",
   "worldradio.book.transmitter.motto": "„Wir sind auf Sendung.“",
-  "worldradio.book.transmitter.use": "Rechtsklick: Sender wählen. Schleichen + Rechtsklick mit leerer Hand: ein oder aus. Ein ausgeschalteter Radiosender sendet nichts, auch seine Kanäle nicht.",
+  "worldradio.book.transmitter.use": "Rechtsklick: Sender wählen. Schleichen + Rechtsklick mit leerer Hand: ein oder aus. Ein ausgeschalteter Radiosender sendet nichts, auch seine Kanäle nicht. Mit der ♪-Taste auf seinem Bildschirm hörst du mit, solange er offen ist.",
   "worldradio.book.transmitter.more": "Er sendet weiter, auch wenn niemand in der Nähe ist. Ein Signal bleibt in seiner Dimension.",
 
   "worldradio.book.channel.text": "Ein weiterer Sender für einen Radiosender. Stell ihn ein wie einen Radiosender und setz ihn an einen, oder an einen Kanal, der schon verbunden ist: daneben, darunter oder gestapelt, in jeder Form. Nur die Oberseite des Radiosenders bleibt frei für den Mast.",

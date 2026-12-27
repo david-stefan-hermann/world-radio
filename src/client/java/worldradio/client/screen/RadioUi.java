@@ -31,6 +31,8 @@ public final class RadioUi {
     public static final int ROW_HOVER = 0x30FFE0A0;
     public static final int KEY_TEXT = 0xFF1A1A1A;
     public static final int KEY_TEXT_OFF = 0xFF6A665E;
+    /** Lettering of a key that is switched on. */
+    public static final int KEY_TEXT_LIT = 0xFF1F7A2A;
     public static final int SCROLL_TRACK = 0x40000000;
     public static final int SCROLL_THUMB = 0xFFC8A050;
 
