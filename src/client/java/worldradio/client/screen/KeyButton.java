@@ -24,8 +24,8 @@ public class KeyButton extends Button {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        RadioUi.key(g, getX(), getY(), width, height, active, isHoveredOrFocused());
+    protected void extractContents(GuiGraphicsExtractor g) {
+        RadioUi.key(g, getX(), getY(), width, height, active, isHighlighted());
         Font font = Minecraft.getInstance().font;
         Component message = getMessage();
         int x = getX() + (width - font.width(message)) / 2;

@@ -121,8 +121,8 @@ public final class RadioSoundInstance extends AbstractTickableSoundInstance {
     }
 
     /**
-     * The sound's own factor is 1 (see getOrResolve), and without a sound system getOrResolve is never called. The engine
-     * takes no more than 1: a radio with speakers is louder than that, and the stream makes up the rest ({@link #gain}).
+     * The sound's own factor is 1 (see resolveAndSelectSound), so it is left out. The engine takes no more
+     * than 1: a radio with speakers is louder than that, and the stream makes up the rest ({@link #gain}).
      */
     @Override
     public float getVolume() {
@@ -136,11 +136,11 @@ public final class RadioSoundInstance extends AbstractTickableSoundInstance {
 
     /** No sounds.json entry: the instance is its own streamed {@link Sound}, named after this instance's id. */
     @Override
-    public WeighedSoundEvents getOrResolve(SoundManager soundManager) {
+    public boolean resolveAndSelectSound(SoundManager soundManager) {
         sound = new Sound(Identifier.fromNamespaceAndPath(WorldRadio.MOD_ID, "radio/" + id), ConstantFloat.of(1.0f),
                 ConstantFloat.of(1.0f), 1, Sound.Type.FILE, true, false, 16);
-        soundEvent = new WeighedSoundEvents(getIdentifier(), null);
-        return soundEvent;
+        soundEvent = new WeighedSoundEvents(null);
+        return true;
     }
 
     /** Called by the mixin for every streamed sound path; null when it is not one of ours. */

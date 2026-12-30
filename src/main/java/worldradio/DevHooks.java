@@ -110,7 +110,8 @@ public final class DevHooks {
                 network.speakers(at).equals(Set.of(ground, ground.east(), at.east())));
         for (BlockPos speaker : List.of(at.east(), at.above(), ground.east())) level.removeBlock(speaker, false);
         portableCheck("a bare hand breaks it at once", level.getBlockState(at).getDestroySpeed(level, at) == 0);
-        List<ItemStack> drops = Block.getDrops(level.getBlockState(at), level, at, level.getBlockEntity(at));
+        List<ItemStack> drops = Block.getDrops(level.getBlockState(at), level, at, level.getBlockEntity(at),
+                null, ItemStack.EMPTY);
         portableCheck("broken, it drops one portable radio with that setting", drops.size() == 1
                 && drops.get(0).is(WorldRadio.PORTABLE_RADIO_ITEM) && tuning.equals(drops.get(0).get(WorldRadio.TUNING)));
         level.removeBlock(at, false);

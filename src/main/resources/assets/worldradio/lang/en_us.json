@@ -69,7 +69,7 @@
   "worldradio.hearing.hint.portable": "Stand the portable radio on top of a Speaker to be heard further and louder (+%1$s blocks and +%2$s%% volume); more speakers can be chained to that one. The sound gets quieter with distance and fades out just past this range.",
   "worldradio.channel.host": "Sends over its transmitter (range %s blocks)",
   "worldradio.channel.nohost": "Not connected to a Radio Transmitter",
-  "worldradio.channel.hint": "One more station for a Radio Transmitter. Put it against one, or against a channel of one.",
+  "worldradio.channel.hint": "Adds a station. Put it against a transmitter or its channels.",
 
   "worldradio.tuner.count": "Stations: %s",
   "worldradio.tuner.none": "No station reaches this place. Go closer to a Radio Transmitter or an amplifier, or build one and tune it to a station.",

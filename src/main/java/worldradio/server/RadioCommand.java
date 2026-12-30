@@ -1,18 +1,17 @@
 package worldradio.server;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.BooleanArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.permissions.Permission;
-import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import worldradio.Config;
 import worldradio.block.AmplifierBlockEntity;
@@ -35,31 +34,30 @@ public final class RadioCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("worldradio")
-                .requires(source -> source.permissions().hasPermission(
-                        new Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS)))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("tune")
                         .then(Commands.argument("pos", BlockPosArgument.blockPos())
-                                .then(Commands.argument("url", StringArgumentType.string())
+                                .then(Commands.argument("url", StringArgument.string())
                                         .executes(ctx -> tune(ctx, ""))
-                                        .then(Commands.argument("name", StringArgumentType.greedyString())
-                                                .executes(ctx -> tune(ctx, StringArgumentType.getString(ctx, "name")))))))
+                                        .then(Commands.argument("name", StringArgument.greedyString())
+                                                .executes(ctx -> tune(ctx, StringArgument.getString(ctx, "name")))))))
                 .then(Commands.literal("enable")
                         .then(Commands.argument("pos", BlockPosArgument.blockPos())
-                                .then(Commands.argument("on", BoolArgumentType.bool())
+                                .then(Commands.argument("on", BooleanArgument.bool())
                                         .executes(RadioCommand::enable))))
                 .then(Commands.literal("status")
                         .then(Commands.argument("pos", BlockPosArgument.blockPos())
                                 .executes(RadioCommand::status)))
                 .then(Commands.literal("volume")
                         .then(Commands.argument("pos", BlockPosArgument.blockPos())
-                                .then(Commands.argument("percent", IntegerArgumentType.integer(0, 100))
+                                .then(Commands.argument("percent", IntegerArgument.integer(0, 100))
                                         .executes(RadioCommand::volume)))));
     }
 
     private static int volume(CommandContext<CommandSourceStack> ctx) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerLevel level = ctx.getSource().getLevel();
         BlockPos pos = BlockPosArgument.getLoadedBlockPos(ctx, "pos");
-        int percent = IntegerArgumentType.getInteger(ctx, "percent");
+        int percent = IntegerArgument.getInteger(ctx, "percent");
         if (!(level.getBlockEntity(pos) instanceof ReceiverBlockEntity radio)) {
             ctx.getSource().sendFailure(Component.literal("No receiving radio at " + pos.toShortString()));
             return 0;
@@ -73,7 +71,7 @@ public final class RadioCommand {
     private static int tune(CommandContext<CommandSourceStack> ctx, String name) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerLevel level = ctx.getSource().getLevel();
         BlockPos pos = BlockPosArgument.getLoadedBlockPos(ctx, "pos");
-        String url = StringArgumentType.getString(ctx, "url");
+        String url = StringArgument.getString(ctx, "url");
         if (!(level.getBlockEntity(pos) instanceof RadioBlockEntity radio)) {
             ctx.getSource().sendFailure(Component.literal("No radio at " + pos.toShortString()));
             return 0;
@@ -91,7 +89,7 @@ public final class RadioCommand {
     private static int enable(CommandContext<CommandSourceStack> ctx) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerLevel level = ctx.getSource().getLevel();
         BlockPos pos = BlockPosArgument.getLoadedBlockPos(ctx, "pos");
-        boolean on = BoolArgumentType.getBool(ctx, "on");
+        boolean on = BooleanArgument.getBool(ctx, "on");
         if (!(level.getBlockEntity(pos) instanceof RadioBlockEntity radio)) {
             ctx.getSource().sendFailure(Component.literal("No radio at " + pos.toShortString()));
             return 0;

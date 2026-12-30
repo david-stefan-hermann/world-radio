@@ -17,10 +17,10 @@ public abstract class KeySlider extends AbstractSliderButton {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor g) {
         RadioUi.key(g, getX(), getY(), width, height, false, false);
         int handle = getX() + (int) (value * (width - HANDLE_WIDTH));
-        RadioUi.key(g, handle, getY(), HANDLE_WIDTH, height, true, isHoveredOrFocused());
+        RadioUi.key(g, handle, getY(), HANDLE_WIDTH, height, true, isHighlighted());
         Font font = Minecraft.getInstance().font;
         Component message = getMessage();
         g.text(font, message, getX() + (width - font.width(message)) / 2, getY() + (height - 7) / 2, RadioUi.KEY_TEXT, false);

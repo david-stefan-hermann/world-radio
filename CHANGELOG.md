@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.1
+- **The URL and Search tabs of the station screen are ready for typing at once**, however you open them. Before, the text box needed a click first, and typing an E closed the screen.
+- The hint at the bottom of the station screen stays **inside the panel**: it ran over the lower edge on channels, and in German on transmitters too.
+
 ## 2.4.0
 - A **Radio is heard for 10 blocks** without speakers instead of 4 (config `hearingBase`; a config file still holding the old default 4 is moved to 10).
 - A radio's stream is opened 34 blocks before its hearing range instead of 24, so it has more time to connect before you hear it.

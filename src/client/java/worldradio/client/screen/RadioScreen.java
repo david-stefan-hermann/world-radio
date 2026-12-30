@@ -1,9 +1,11 @@
 package worldradio.client.screen;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.BlockPos;
@@ -36,7 +38,7 @@ public class RadioScreen extends net.minecraft.client.gui.screens.Screen {
     private static final int HEIGHT = 236;
     /** Station name, stream status and range line. */
     private static final int HEADER = 46;
-    /** The hint starts right of the Clear and on/off keys. */
+    /** The hint starts right of the Clear and on/off keys; there is room for two lines of 174 pixels (320 wide GUI). */
     private static final int FOOTER_X = 148;
 
     public enum Tab { FAVOURITES, BROWSE, URL, SEARCH }
@@ -88,6 +90,10 @@ public class RadioScreen extends net.minecraft.client.gui.screens.Screen {
     /** The favorite being renamed and its text box. */
     private String renameUrl;
     private EditBox renameBox;
+    /** The keys of the URL and Search tabs, see {@link #prepareTyping()}. */
+    private final List<KeyButton> typingTabs = new ArrayList<>();
+    /** The Space that opened a tab with a text box is still held: it is no text. */
+    private boolean spaceOpenedTab;
 
     public RadioScreen(BlockPos pos) {
         this(pos, lastTab);
@@ -113,6 +119,7 @@ public class RadioScreen extends net.minecraft.client.gui.screens.Screen {
 
         star = addRenderableWidget(new KeyButton(left + WIDTH - 28, top + 7, 20, 20, Component.literal("☆"), b -> toggleFavourite()));
         listen = addRenderableWidget(new KeyButton(left + WIDTH - 52, top + 7, 20, 20, Component.literal("♪"), b -> listening = !listening));
+        typingTabs.clear();
         Tab[] tabs = Tab.values();
         int tabWidth = (WIDTH - 16 - 4 * (tabs.length - 1)) / tabs.length;
         for (int i = 0; i < tabs.length; i++) {
@@ -120,6 +127,7 @@ public class RadioScreen extends net.minecraft.client.gui.screens.Screen {
             KeyButton button = addRenderableWidget(new KeyButton(left + 8 + i * (tabWidth + 4), top + HEADER + 6, tabWidth, 20,
                     Component.translatable("worldradio.tab." + t.name().toLowerCase(Locale.ROOT)), b -> switchTab(t)));
             if (t == Tab.BROWSE || t == Tab.SEARCH) button.tooltip(Component.translatable("worldradio.browse.mp3_only"));
+            if (t == Tab.URL || t == Tab.SEARCH) typingTabs.add(button);
             button.active = t != tab;
         }
         int contentTop = top + HEADER + 32;
@@ -151,7 +159,6 @@ public class RadioScreen extends net.minecraft.client.gui.screens.Screen {
                 urlBox.setValue(oldUrl.isEmpty() ? currentUrl() : oldUrl);
                 addRenderableWidget(new KeyButton(left + WIDTH - 10 - 80, contentTop + 40, 80, 20,
                         Component.translatable("worldradio.url.play"), b -> playUrl()));
-                setInitialFocus(urlBox);
             }
             case SEARCH -> {
                 searchBox = addRenderableWidget(new EditBox(font, left + 10, contentTop + 2, WIDTH - 20, 16,
@@ -163,7 +170,6 @@ public class RadioScreen extends net.minecraft.client.gui.screens.Screen {
                 devSearch = null;
                 searchBox.setResponder(text -> searchCountdown = SEARCH_DELAY);
                 list.setBounds(left + 8, contentTop + 20, WIDTH - 16, contentBottom - contentTop - 20);
-                setInitialFocus(searchBox);
             }
         }
         addRenderableWidget(new KeyButton(left + 8, top + HEIGHT - 24, 60, 18, Component.translatable("worldradio.station.clear"),
@@ -172,6 +178,26 @@ public class RadioScreen extends net.minecraft.client.gui.screens.Screen {
                 Component.translatable("worldradio.station.off"), b -> togglePower()));
         favouritesVersion = -1;
         refreshList();
+    }
+
+    /** The URL and Search tabs are ready for typing at once, however they were opened. */
+    @Override
+    protected void setInitialFocus() {
+        EditBox box = tab == Tab.URL ? urlBox : tab == Tab.SEARCH ? searchBox : null;
+        if (box != null) setInitialFocus(box);
+        else super.setInitialFocus();
+    }
+
+    /**
+     * The game turns a key press into letters only if text input was on when the press came in. It is switched on while
+     * the mouse or the focus is on the key of a tab with a text box, so nothing typed right after the click is lost.
+     */
+    private void prepareTyping() {
+        if (typingTabs.stream().anyMatch(key -> key.isHovered() || key.isFocused())) {
+            if (!isInputCaptured()) minecraft.textInputManager().startTextInput(this);
+        } else {
+            minecraft.textInputManager().stopTextInput(this);
+        }
     }
 
     private void switchTab(Tab t) {
@@ -215,6 +241,7 @@ public class RadioScreen extends net.minecraft.client.gui.screens.Screen {
 
     @Override
     public void removed() {
+        minecraft.textInputManager().stopTextInput(this);
         SourceTracker.setPreview("");
         probe("");
         super.removed();
@@ -495,13 +522,15 @@ public class RadioScreen extends net.minecraft.client.gui.screens.Screen {
     // ---- drawing
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(g, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor g) {
+        super.extractBackground(g);
         RadioUi.panel(g, RadioUi.RADIO_PANEL, left, top, WIDTH, HEIGHT);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
         RadioBlockEntity radio = radio();
         if (radio != null) {
             String name = radio.url().isEmpty() ? Component.translatable("worldradio.station.none").getString()
@@ -520,7 +549,8 @@ public class RadioScreen extends net.minecraft.client.gui.screens.Screen {
             }
         }
         g.textWithWordWrap(font, Component.translatable(radio instanceof ChannelBlockEntity ? "worldradio.channel.hint"
-                : "worldradio.transmitter.hint"), left + FOOTER_X, top + HEIGHT - 24, WIDTH - FOOTER_X - 8, RadioUi.BODY, true);
+                : "worldradio.transmitter.hint"), left + FOOTER_X, top + HEIGHT - 24,
+                Math.min(WIDTH - 8, width - left - 2) - FOOTER_X, RadioUi.BODY, true);
         int contentTop = top + HEADER + 32;
         switch (tab) {
             case FAVOURITES, SEARCH -> list.extract(g, font, mouseX, mouseY);
@@ -543,7 +573,8 @@ public class RadioScreen extends net.minecraft.client.gui.screens.Screen {
             }
         }
         // widgets (keys, slider, text boxes, the rename box) on top of the list
-        super.extractRenderState(g, mouseX, mouseY, partialTick);
+        super.extractRenderState(g);
+        prepareTyping();
     }
 
     // ---- input
@@ -558,7 +589,12 @@ public class RadioScreen extends net.minecraft.client.gui.screens.Screen {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (renameBox != null && !renameBox.isMouseOver(event.x(), event.y())) commitRename();
-        if (super.mouseClicked(event, doubleClick)) return true;
+        Tab before = tab;
+        if (super.mouseClicked(event, doubleClick)) {
+            // the click leaves the focus on the tab's key, after the new tab was built
+            if (tab != before) setInitialFocus();
+            return true;
+        }
         return tab != Tab.URL && list.click(event.x(), event.y());
     }
 
@@ -568,8 +604,9 @@ public class RadioScreen extends net.minecraft.client.gui.screens.Screen {
      */
     @Override
     public boolean keyPressed(KeyEvent event) {
+        if (!event.repeat()) spaceOpenedTab = false;
         if (renameBox != null && getFocused() == renameBox) {
-            if (event.isConfirmation()) {
+            if (event.isConfirmation() && isInputCaptured()) {
                 commitRename();
                 return true;
             }
@@ -578,11 +615,19 @@ public class RadioScreen extends net.minecraft.client.gui.screens.Screen {
                 return true;
             }
         }
-        if (!(getFocused() instanceof EditBox) && minecraft.options.keyInventory.matches(event)) {
+        if (!isInputCaptured() && minecraft.options.keyInventory.matches(event)) {
             onClose();
             return true;
         }
-        return super.keyPressed(event);
+        Tab before = tab;
+        boolean handled = super.keyPressed(event);
+        if (tab != before && event.key() == InputConstants.KEY_SPACE) spaceOpenedTab = true;
+        return handled;
+    }
+
+    @Override
+    public boolean charTyped(CharacterEvent event) {
+        return spaceOpenedTab && event.codepoint() == ' ' || super.charTyped(event);
     }
 
     @Override

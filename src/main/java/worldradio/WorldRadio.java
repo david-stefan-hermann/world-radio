@@ -28,7 +28,7 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import org.slf4j.Logger;
@@ -62,22 +62,22 @@ public class WorldRadio implements ModInitializer {
 
     /** The transmitter. It keeps the id it had as the all-in-one radio of 1.x, so worlds keep their blocks. */
     public static final Block RADIO = registerBlock("radio", props -> new RadioBlock(props
-            .strength(1.5f).sound(SoundType.METAL)));
+            .strength(1.5f).sound(BlockSoundSets.METAL)));
     public static final Block AMPLIFIER = registerBlock("amplifier", props -> new AmplifierBlock(props
-            .strength(2.5f).sound(SoundType.METAL).requiresCorrectToolForDrops()));
+            .strength(2.5f).sound(BlockSoundSets.METAL).requiresCorrectToolForDrops()));
     /** One more station for the transmitter it touches. */
     public static final Block CHANNEL = registerBlock("channel", props -> new ChannelBlock(props
-            .strength(1.5f).sound(SoundType.METAL)));
+            .strength(1.5f).sound(BlockSoundSets.METAL)));
     /** The radio players listen to. */
     public static final Block RECEIVER = registerBlock("receiver", props -> new ReceiverBlock(props
-            .strength(1.5f).sound(SoundType.WOOD)));
+            .strength(1.5f).sound(BlockSoundSets.WOOD)));
     /** Extends the hearing range of the radio it is connected to. */
     public static final Block SPEAKER = registerBlock("speaker", props -> new SpeakerBlock(props
-            .strength(1.5f).sound(SoundType.WOOD)));
+            .strength(1.5f).sound(BlockSoundSets.WOOD)));
 
     /** The portable radio put down: a small radio that keeps the item's setting. */
     public static final Block PORTABLE_RADIO = registerBlock("portable_radio", props -> new PortableRadioBlock(props
-            .instabreak().sound(SoundType.WOOD).noOcclusion()));
+            .instabreak().sound(BlockSoundSets.WOOD).noOcclusion()));
 
     public static final BlockEntityType<RadioBlockEntity> RADIO_BLOCK_ENTITY = Registry.register(
             BuiltInRegistries.BLOCK_ENTITY_TYPE, id("radio"),

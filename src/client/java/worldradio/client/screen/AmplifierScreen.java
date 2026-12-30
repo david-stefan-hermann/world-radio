@@ -60,13 +60,15 @@ public class AmplifierScreen extends net.minecraft.client.gui.screens.Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(g, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor g) {
+        super.extractBackground(g);
         RadioUi.panel(g, RadioUi.AMPLIFIER_PANEL, left, top, WIDTH, HEIGHT);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
         int range = 0;
         int antenna = 0;
         if (minecraft.level != null && minecraft.level.getBlockEntity(pos) instanceof AmplifierBlockEntity amp) {
@@ -78,7 +80,7 @@ public class AmplifierScreen extends net.minecraft.client.gui.screens.Screen {
         String count = Component.translatable("worldradio.amplifier.count", list.size()).getString();
         g.text(font, count, left + WIDTH - 8 - font.width(count), top + 8, RadioUi.TEXT_SOFT, false);
         list.extract(g, font, mouseX, mouseY);
-        super.extractRenderState(g, mouseX, mouseY, partialTick);
+        super.extractRenderState(g);
     }
 
     @Override

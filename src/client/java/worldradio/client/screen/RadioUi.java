@@ -2,7 +2,7 @@ package worldradio.client.screen;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import worldradio.Config;
@@ -54,12 +54,12 @@ public final class RadioUi {
 
     /** The screen's background texture, drawn 1:1 (the textures have the screens' exact sizes). */
     public static void panel(GuiGraphicsExtractor g, Identifier texture, int x, int y, int width, int height) {
-        g.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0, 0, width, height, width, height);
+        g.blit(GuiPipeline.TEXTURED, texture, x, y, 0, 0, width, height, width, height);
     }
 
     /** A piano key (nine-slice sprite): up, lit while the mouse is on it, pressed while inactive (the open tab). */
     static void key(GuiGraphicsExtractor g, int x, int y, int width, int height, boolean active, boolean lit) {
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, !active ? KEY_DISABLED : lit ? KEY_HIGHLIGHTED : KEY, x, y, width, height);
+        g.blitSprite(GuiPipeline.TEXTURED, !active ? KEY_DISABLED : lit ? KEY_HIGHLIGHTED : KEY, x, y, width, height);
     }
 
     /** "Range 56 blocks (3 antenna blocks)". */

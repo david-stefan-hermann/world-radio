@@ -1,6 +1,6 @@
 # World Radio
 
-Internet radio for Minecraft 26.3 (Fabric) that works like real radio. A **Radio Transmitter** sends an MP3 internet
+Internet radio for Minecraft 26.4.1 (Fabric) that works like real radio. A **Radio Transmitter** sends an MP3 internet
 stream as a signal, and a **Radio** or a **Portable Radio** inside its range plays it. **Radio Channels** add more
 stations to the same mast, **Radio Amplifiers** carry the signals further and **Speakers** make a radio heard further.
 Where several signals arrive, every radio picks its own station. Stations come from the free
@@ -13,13 +13,13 @@ you paste, and your own list of favorites comes with you into every world. Every
 > **Coming from 1.x?** The old Radio block is now the Radio Transmitter: it keeps its station, antenna and range, but
 > it no longer makes a sound by itself. Place a Radio near your builds or carry a Portable Radio to hear it again.
 
-![A Radio Channel next to a Radio Transmitter with two iron bars, a Radio Amplifier with two chains, and a Radio between two Speakers, all running](https://raw.githubusercontent.com/david-stefan-hermann/world-radio/26.3/docs/blocks.png)
+![A Radio Channel next to a Radio Transmitter with two iron bars, a Radio Amplifier with two chains, and a Radio between two Speakers, all running](https://raw.githubusercontent.com/david-stefan-hermann/world-radio/26.4.1/docs/blocks.png)
 
 ## Download
 
 Get `worldradio-<version>.jar` from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/world-radio) or the
 [GitHub releases](https://github.com/david-stefan-hermann/world-radio/releases) and put it into `mods/` on the client and the server, next to Fabric API.
-Requires Minecraft 26.3, Fabric Loader 0.19.5+ and Java 25. The server never streams anything: it only stores
+Requires Minecraft 26.4.1, Fabric Loader 0.20.1+ and Java 25. The server never streams anything: it only stores
 which station a transmitter sends and what each radio is set to, every player's game fetches the stream itself.
 
 ## The guide book
@@ -31,7 +31,7 @@ closes it; the blocks' tabs are on the left, the topics' on the right.
 
 This page follows the book chapter by chapter and adds the details that do not fit on its pages.
 
-![The guide book open on the Range & Antennas chapter](https://raw.githubusercontent.com/david-stefan-hermann/world-radio/26.3/docs/book.png)
+![The guide book open on the Range & Antennas chapter](https://raw.githubusercontent.com/david-stefan-hermann/world-radio/26.4.1/docs/book.png)
 
 ## Getting Started
 
@@ -101,7 +101,7 @@ I I I
 
 **Use**
 
-![Guide book picture: a transmitter with a mast and six channels beside it, below it and stacked](https://raw.githubusercontent.com/david-stefan-hermann/world-radio/26.3/docs/book-channels.png)
+![Guide book picture: a transmitter with a mast and six channels beside it, below it and stacked](https://raw.githubusercontent.com/david-stefan-hermann/world-radio/26.4.1/docs/book-channels.png)
 
 - A channel never sends alone and takes no antenna: its station goes out over the transmitter's mast, from the
   transmitter's place and with the transmitter's range.
@@ -127,7 +127,7 @@ I R I      R = redstone
 
 **Use**
 
-![Guide book picture: a transmitter, an amplifier inside its range and a radio inside the amplifier's range](https://raw.githubusercontent.com/david-stefan-hermann/world-radio/26.3/docs/book-relay.png)
+![Guide book picture: a transmitter, an amplifier inside its range and a radio inside the amplifier's range](https://raw.githubusercontent.com/david-stefan-hermann/world-radio/26.4.1/docs/book-relay.png)
 
 - It takes antenna blocks like a transmitter.
 - Right-click lists the signals it receives, with the transmitter's position, the distance and the hops.
@@ -161,7 +161,7 @@ P P P
 **Direction** – the sound comes from the block, like any sound in the world: turn around and it stays where the radio
 is. A Portable Radio you carry plays in both ears alike.
 
-![The tuner of a Radio block](https://raw.githubusercontent.com/david-stefan-hermann/world-radio/26.3/docs/tuner.png)
+![The tuner of a Radio block](https://raw.githubusercontent.com/david-stefan-hermann/world-radio/26.4.1/docs/tuner.png)
 
 ## Speaker
 
@@ -179,7 +179,7 @@ P P P
 
 **Use**
 
-![Guide book picture: a radio in a row of speakers with one more on top, and the wider circle in which it is heard](https://raw.githubusercontent.com/david-stefan-hermann/world-radio/26.3/docs/book-speakers.png)
+![Guide book picture: a radio in a row of speakers with one more on top, and the wider circle in which it is heard](https://raw.githubusercontent.com/david-stefan-hermann/world-radio/26.4.1/docs/book-speakers.png)
 
 - Put it against a radio, or against a speaker that is already connected: speakers that touch the radio count, and so
   do speakers that touch one of those, and so on in a chain.
@@ -221,9 +221,9 @@ within 10 blocks, with the tuner and the hearing range of the Radio block. Stand
 further, and more speakers can be chained to that one; speakers beside or above it do not count. A bare hand breaks it
 at once to take it along again: station, volume and on/off travel with it both ways.
 
-![The tuner of a Portable Radio](https://raw.githubusercontent.com/david-stefan-hermann/world-radio/26.3/docs/portable.png)
+![The tuner of a Portable Radio](https://raw.githubusercontent.com/david-stefan-hermann/world-radio/26.4.1/docs/portable.png)
 
-![Portable Radios put down: one playing with its antenna pulled out, three silent ones from the front, the side and the back](https://raw.githubusercontent.com/david-stefan-hermann/world-radio/26.3/docs/portable-block.png)
+![Portable Radios put down: one playing with its antenna pulled out, three silent ones from the front, the side and the back](https://raw.githubusercontent.com/david-stefan-hermann/world-radio/26.4.1/docs/portable-block.png)
 
 ## Range & Antennas
 
@@ -232,7 +232,7 @@ blocks (1056 blocks). An amplifier counts the same way.
 
 > *"The higher the mast, the further the music."*
 
-![Guide book picture: three transmitters with no, two and four antenna blocks, each sending further](https://raw.githubusercontent.com/david-stefan-hermann/world-radio/26.3/docs/book-tower.png)
+![Guide book picture: three transmitters with no, two and four antenna blocks, each sending further](https://raw.githubusercontent.com/david-stefan-hermann/world-radio/26.4.1/docs/book-tower.png)
 
 **Antenna blocks** – lightning rods, end rods, and bars and chains of iron or copper, every oxidation stage and the
 waxed ones too (27 blocks). They can be mixed, and the way a block faces does not matter. They are the block tag
@@ -249,7 +249,7 @@ A channel has a wide meter, the light and a scope with a running wave.
 The screens show the range, e.g. "Range 128 blocks (3 antenna blocks)"; the counter updates within a second of a
 change anywhere in the column. Hovering the range line (or the amplifier's) explains the antenna blocks:
 
-![Range hint](https://raw.githubusercontent.com/david-stefan-hermann/world-radio/26.3/docs/range-hint.png)
+![Range hint](https://raw.githubusercontent.com/david-stefan-hermann/world-radio/26.4.1/docs/range-hint.png)
 
 Servers may set other numbers, see Config.
 
@@ -259,7 +259,7 @@ The screen of a transmitter or a channel finds stations in four tabs.
 
 > *"Don't touch that dial."*
 
-![Favorites](https://raw.githubusercontent.com/david-stefan-hermann/world-radio/26.3/docs/favourites.png)
+![Favorites](https://raw.githubusercontent.com/david-stefan-hermann/world-radio/26.4.1/docs/favourites.png)
 
 **Favorites** – your own list, which comes with you into every world and onto every server; it is kept on your
 computer (`config/worldradio-favorites.json`). The star next to the station name adds or removes the station that is
@@ -282,11 +282,11 @@ station without playing it, so the line under the name tells you whether the str
 
 | Browse | URL | Search |
 |---|---|---|
-| ![Browse](https://raw.githubusercontent.com/david-stefan-hermann/world-radio/26.3/docs/browse.png) | ![URL](https://raw.githubusercontent.com/david-stefan-hermann/world-radio/26.3/docs/url.png) | ![Search](https://raw.githubusercontent.com/david-stefan-hermann/world-radio/26.3/docs/search.png) |
+| ![Browse](https://raw.githubusercontent.com/david-stefan-hermann/world-radio/26.4.1/docs/browse.png) | ![URL](https://raw.githubusercontent.com/david-stefan-hermann/world-radio/26.4.1/docs/url.png) | ![Search](https://raw.githubusercontent.com/david-stefan-hermann/world-radio/26.4.1/docs/search.png) |
 
 | Switched off | Amplifier | Creative tab |
 |---|---|---|
-| ![Switched off](https://raw.githubusercontent.com/david-stefan-hermann/world-radio/26.3/docs/radio-off.png) | ![Amplifier](https://raw.githubusercontent.com/david-stefan-hermann/world-radio/26.3/docs/amplifier-screen.png) | ![Creative tab](https://raw.githubusercontent.com/david-stefan-hermann/world-radio/26.3/docs/creative-tab.png) |
+| ![Switched off](https://raw.githubusercontent.com/david-stefan-hermann/world-radio/26.4.1/docs/radio-off.png) | ![Amplifier](https://raw.githubusercontent.com/david-stefan-hermann/world-radio/26.4.1/docs/amplifier-screen.png) | ![Creative tab](https://raw.githubusercontent.com/david-stefan-hermann/world-radio/26.4.1/docs/creative-tab.png) |
 
 All screens share one design, an old radio with the station on a glass dial, cloth behind the lists and white piano
 keys, in the colours of their block: dark steel and orange for the transmitter and the channel, light steel and blue
@@ -363,4 +363,4 @@ Source and issues: https://github.com/david-stefan-hermann/world-radio
 
 ## License
 
-MIT, see [LICENSE](https://github.com/david-stefan-hermann/world-radio/blob/26.3/LICENSE). By BaconCakeFactory.
+MIT, see [LICENSE](https://github.com/david-stefan-hermann/world-radio/blob/26.4.1/LICENSE). By BaconCakeFactory.

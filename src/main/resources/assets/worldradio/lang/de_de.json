@@ -37,7 +37,7 @@
   "worldradio.status.playing": "Läuft",
   "worldradio.status.retrying": "Keine Verbindung (%s), neuer Versuch…",
   "worldradio.status.unsupported": "Dieser Stream geht nicht: %s",
-  "worldradio.transmitter.hint": "Sendet nur ein Signal. Zu hören mit einem Radio in Reichweite oder hier mit ♪.",
+  "worldradio.transmitter.hint": "Nur ein Signal: zu hören per Radio in Reichweite oder hier mit ♪.",
 
   "worldradio.listen.start": "Hier mithören, solange dieser Bildschirm offen ist (nur du hörst es)",
   "worldradio.listen.stop": "Nicht mehr mithören",
@@ -69,7 +69,7 @@
   "worldradio.hearing.hint.portable": "Stell das Kofferradio auf einen Lautsprecher, um Hörweite und Lautstärke zu erhöhen (+%1$s Blöcke und +%2$s %% Lautstärke); an diesen lassen sich weitere Lautsprecher anreihen. Der Ton wird mit dem Abstand leiser und blendet kurz hinter dieser Weite aus.",
   "worldradio.channel.host": "Sendet über seinen Radiosender (Reichweite %s Blöcke)",
   "worldradio.channel.nohost": "Mit keinem Radiosender verbunden",
-  "worldradio.channel.hint": "Ein weiterer Sender für einen Radiosender. Stell ihn an den Sender oder an einen seiner Kanäle.",
+  "worldradio.channel.hint": "Ein Sender mehr. Stell ihn an einen Radiosender oder Sendekanal.",
 
   "worldradio.tuner.count": "Sender: %s",
   "worldradio.tuner.none": "Hier kommt kein Sender an. Geh näher an einen Radiosender oder Verstärker, oder bau einen und stell ihn auf einen Sender ein.",

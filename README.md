@@ -2,7 +2,7 @@
 
 <img src="src/main/resources/assets/worldradio/icon.png" alt="World Radio logo: the radio block" width="128" align="right">
 
-Internet radio for Minecraft 26.3 (Fabric) that works like real radio. A **Radio Transmitter** sends an MP3 internet
+Internet radio for Minecraft 26.4.1 (Fabric) that works like real radio. A **Radio Transmitter** sends an MP3 internet
 stream as a signal, and a **Radio** or a **Portable Radio** inside its range plays it. **Radio Channels** add more
 stations to the same mast, **Radio Amplifiers** carry the signals further and **Speakers** make a radio heard further.
 Where several signals arrive, every radio picks its own station. Stations come from the free
@@ -21,7 +21,7 @@ you paste, and your own list of favorites comes with you into every world. Every
 
 Get `worldradio-<version>.jar` from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/world-radio) or the
 [GitHub releases](../../releases) and put it into `mods/` on the client and the server, next to Fabric API.
-Requires Minecraft 26.3, Fabric Loader 0.19.5+ and Java 25. The server never streams anything: it only stores
+Requires Minecraft 26.4.1, Fabric Loader 0.20.1+ and Java 25. The server never streams anything: it only stores
 which station a transmitter sends and what each radio is set to, every player's game fetches the stream itself.
 
 ## The guide book

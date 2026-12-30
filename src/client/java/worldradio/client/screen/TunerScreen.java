@@ -193,13 +193,15 @@ public class TunerScreen extends net.minecraft.client.gui.screens.Screen {
     // ---- drawing
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(g, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor g) {
+        super.extractBackground(g);
         RadioUi.panel(g, RadioUi.TUNER_PANEL, left, top, WIDTH, HEIGHT);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
         Tuning now = current();
         if (now != null) {
             String count = Component.translatable("worldradio.tuner.count", list.size()).getString();
@@ -230,7 +232,7 @@ public class TunerScreen extends net.minecraft.client.gui.screens.Screen {
         }
         list.extract(g, font, mouseX, mouseY);
         // widgets (key, slider) on top of the list
-        super.extractRenderState(g, mouseX, mouseY, partialTick);
+        super.extractRenderState(g);
     }
 
     // ---- input
